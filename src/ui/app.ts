@@ -2,12 +2,13 @@ import { zoekInstrument } from '../audio/instrumenten';
 import { Klank } from '../audio/klank';
 import { speelReeks, type Afspeelbeurt } from '../audio/speler';
 import { planToonladder, planVooraf, type Gebeurtenis } from '../muziek/afspeelplan';
-import { LEERSTAPPEN, Leerreeks, isGeslaagd, werkVoortgangBij } from '../muziek/leerpad';
+import { LEERSTAPPEN, Leerreeks, huidigNiveau, rang, werkVoortgangBij } from '../muziek/leerpad';
 import { Reeks } from '../muziek/reeks';
 import { intervalGewichten } from '../muziek/statistiek';
 import { TOONLADDERS, zoekToonladder } from '../muziek/toonladders';
 import { Opslag } from '../opslag/opslag';
 import { toonOefenscherm } from './oefenscherm';
+import { rangIcoon } from './rang';
 import {
   instrumentKeuze,
   keuzegroep,
@@ -73,8 +74,7 @@ export function startApp(wortel: HTMLElement): void {
   function toonStart(): void {
     const i = instellingen;
     const toonladder = gekozenToonladder();
-    const voortgang = opslag.laadLeerpad();
-    const geslaagd = LEERSTAPPEN.filter((s) => isGeslaagd(voortgang, s.id)).length;
+    const stand = huidigNiveau(opslag.laadLeerpad());
     wortel.innerHTML = `
       <div class="scherm start">
         <h1>Melodisch dictee</h1>
@@ -87,8 +87,16 @@ export function startApp(wortel: HTMLElement): void {
         <p class="samenvatting">niveau ${i.niveau} · tempo ${i.tempo} · ${i.aantalSetjes} setjes${VOORAF_TEKST[i.vooraf]}</p>
         <button class="knop hoofd groot" id="start" disabled>Klank laden…</button>
         <p class="fout" id="fout" hidden></p>
-        <button class="knop groot" id="leerpad" disabled>
-          Leerpad · stap voor stap (${geslaagd}/${LEERSTAPPEN.length})
+        <button class="knop rangkaart" id="leerpad" disabled>
+          ${rangIcoon(stand.niveau)}
+          <span class="staptekst">
+            <strong>Niveau ${stand.niveau} van ${LEERSTAPPEN.length} · ${rang(stand.niveau).naam}</strong>
+            <span>${
+              stand.voltooid
+                ? 'Leerpad voltooid. Tik om een stap te herhalen.'
+                : `Leerpad: ${LEERSTAPPEN[stand.niveau - 1]!.titel}`
+            }</span>
+          </span>
         </button>
         <button class="knop groot" id="instellingen">Instellingen</button>
         <button class="knop groot" id="resultaten">Resultaten</button>

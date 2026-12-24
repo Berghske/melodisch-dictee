@@ -379,7 +379,8 @@ export function toonOver(wortel: HTMLElement, versie: string, terug: () => void)
       ${kop('Over')}
       <section class="veld">
         <h2>Melodisch dictee</h2>
-        <p>Oefenapp voor het melodisch dictee van de notenleer. Versie ${versie}.</p>
+        <p>Oefenapp voor het melodisch dictee van de notenleer. Versie ${versie}.
+          Gemaakt en onderhouden door Kristof Van den Bergh.</p>
         <p>Alles blijft op dit toestel: geen account, geen server. Na de eerste keer laden werkt de app
           ook zonder internet.</p>
       </section>

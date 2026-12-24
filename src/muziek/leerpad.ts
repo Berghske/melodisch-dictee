@@ -184,6 +184,27 @@ export function isOpen(voortgang: Leervoortgang, index: number): boolean {
   return !!vorige && isGeslaagd(voortgang, vorige.id);
 }
 
+/**
+ * Het niveau waarop geoefend wordt: het nummer van de eerste stap die nog niet
+ * geslaagd is (1 tot het aantal stappen). `voltooid` als alle stappen geslaagd zijn.
+ */
+export function huidigNiveau(voortgang: Leervoortgang): { niveau: number; voltooid: boolean } {
+  const index = LEERSTAPPEN.findIndex((stap) => !isGeslaagd(voortgang, stap.id));
+  return index < 0
+    ? { niveau: LEERSTAPPEN.length, voltooid: true }
+    : { niveau: index + 1, voltooid: false };
+}
+
+const RANGNAMEN = ['Leerling', 'Gezel', 'Meester', 'Virtuoos'];
+
+/** Rang bij een niveau: vier rangen met elk drie treden, bv. "Gezel II". */
+export function rang(niveau: number): { rang: number; trede: number; naam: string } {
+  const n = Math.min(RANGNAMEN.length * 3, Math.max(1, Math.round(niveau)));
+  const r = Math.floor((n - 1) / 3);
+  const trede = ((n - 1) % 3) + 1;
+  return { rang: r, trede, naam: `${RANGNAMEN[r]} ${'I'.repeat(trede)}` };
+}
+
 export function werkVoortgangBij(
   voortgang: Leervoortgang,
   stapId: string,

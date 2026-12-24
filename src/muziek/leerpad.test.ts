@@ -5,7 +5,9 @@ import {
   LEERSTAPPEN,
   Leerreeks,
   VRAGEN_PER_STAP,
+  huidigNiveau,
   isOpen,
+  rang,
   maakLeervraag,
   maakVoortgangGeldig,
   stapUitleg,
@@ -111,6 +113,19 @@ describe('voortgang', () => {
     v = werkVoortgangBij(v, 'richting', 0.875);
     expect(isOpen(v, 1)).toBe(true);
     expect(isOpen(v, 2)).toBe(false);
+  });
+
+  it('geeft het niveau en de rang', () => {
+    expect(huidigNiveau({})).toEqual({ niveau: 1, voltooid: false });
+    let v = werkVoortgangBij({}, 'richting', 1);
+    v = werkVoortgangBij(v, 'trap-3', 1);
+    // Stap 2 is nog niet geslaagd, ook al is stap 3 dat wel.
+    expect(huidigNiveau(v).niveau).toBe(2);
+    for (const s of LEERSTAPPEN) v = werkVoortgangBij(v, s.id, 0.8);
+    expect(huidigNiveau(v)).toEqual({ niveau: 12, voltooid: true });
+    expect(rang(1).naam).toBe('Leerling I');
+    expect(rang(5).naam).toBe('Gezel II');
+    expect(rang(12)).toEqual({ rang: 3, trede: 3, naam: 'Virtuoos III' });
   });
 
   it('houdt de beste score en telt de pogingen', () => {

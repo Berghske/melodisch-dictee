@@ -390,6 +390,27 @@ h1 {
   padding: 6px 4px;
 }
 
+/* Niveau en rang op het startscherm */
+.knop.rangkaart {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.rangicoon {
+  display: block;
+  width: 64px;
+  height: 76px;
+}
+
+.rangkaart strong {
+  font-size: 1.1rem;
+  color: var(--hoofd);
+}
+
 /* Leerpad */
 .stappen {
   list-style: none;
