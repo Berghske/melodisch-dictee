@@ -304,6 +304,20 @@ h1 {
   color: var(--hoofd);
 }
 
+.toonaard {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Staand: de klankkeuze op een eigen regel onder toonaard en toonladderknop */
+.keuzelijst.klein {
+  order: 3;
+  flex: 1 0 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.98rem;
+}
+
 .knop.klein {
   min-height: 44px;
   padding: 6px 12px;
@@ -392,6 +406,27 @@ h1 {
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.notenbalk .voorteken line,
+.notenbalk .voorteken path {
+  fill: none;
+  stroke: var(--inkt);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notenbalk .voorteken .dun {
+  stroke-width: 1;
+}
+
+.notenbalk .voorteken .dik {
+  stroke-width: 2.2;
+  stroke-linecap: butt;
+}
+
+.notenbalk .voorteken .buik {
+  stroke-width: 1.6;
 }
 
 .notenbalk .sleutelpunt {
@@ -515,6 +550,13 @@ h1 {
 
   .kopknop {
     height: 36px;
+  }
+
+  /* Liggend is er plaats naast de toonaard */
+  .keuzelijst.klein {
+    order: 0;
+    flex: 1 1 110px;
+    min-width: 0;
   }
 
   .oefen-inhoud {

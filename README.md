@@ -81,8 +81,10 @@ tot een APK verpakt kan worden.
 Voeg in `src/muziek/toonladders.ts` een nieuw blok toe aan `TOONLADDERS`: de
 noten van het bereik (klank, naam, plaats op de notenbalk), de indexen van de
 tonicadrieklank en de grondnoot. Ze verschijnt dan vanzelf in de instellingen.
-Liggen de noten buiten sol3 tot mi5, voeg dan ook samples toe in
-`src/audio/instrumenten.ts`. Voortekens worden nog niet op de notenbalk getekend.
+Geef bij een toonladder met kruisen of mollen ook de `voortekening` op (soort
+en plaats op de notenbalk); die wordt naast de sleutel getekend. Liggen de
+noten buiten sol3 tot sol5, voeg dan ook samples toe in
+`src/audio/instrumenten.ts`.
 
 ### Een instrument toevoegen
 
@@ -107,5 +109,4 @@ bronvermelding staat in `public/samples/LICENTIE.txt` en in het Over-scherm.
 |---|---|
 | vleugel | Salamander Grand Piano (Yamaha C5) van Alexander Holm, via [Tonejs/audio](https://github.com/Tonejs/audio) |
 | buffetpiano, viool, orgel | Versilian Studios Chamber Orchestra 2 Community Edition, via [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) |
-| gitaar | University of Iowa Musical Instrument Samples, via [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) |
-| elektrische piano | Fluid R3 GM-soundfont van Frank Wen, via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) |
+| elektrische piano, gitaar | Fluid R3 GM-soundfont van Frank Wen, via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) |

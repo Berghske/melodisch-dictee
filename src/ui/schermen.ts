@@ -44,17 +44,22 @@ export const TOONLADDERKEUZES: Keuze<string>[] = [
 ];
 
 /** Keuzelijst voor de klank, met de piano's en de andere instrumenten gegroepeerd. */
-export function instrumentKeuze(huidig: string): string {
+export function instrumentSelect(huidig: string, klasse = 'keuzelijst'): string {
   const groep = (soort: 'piano' | 'ander', titel: string) =>
     `<optgroup label="${titel}">${INSTRUMENTEN.filter((i) => i.groep === soort)
       .map((i) => `<option value="${i.id}" ${i.id === huidig ? 'selected' : ''}>${i.naam}</option>`)
       .join('')}</optgroup>`;
+  return `<select class="${klasse}" id="instrument" aria-label="Klank">
+      ${groep('piano', 'Piano')}${groep('ander', 'Ander instrument')}
+    </select>`;
+}
+
+/** De keuzelijst met titel, voor het startscherm en de instellingen. */
+export function instrumentKeuze(huidig: string): string {
   return `
     <section class="veld">
       <h2><label for="instrument">Klank</label></h2>
-      <select class="keuzelijst" id="instrument">
-        ${groep('piano', 'Piano')}${groep('ander', 'Ander instrument')}
-      </select>
+      ${instrumentSelect(huidig)}
     </section>`;
 }
 

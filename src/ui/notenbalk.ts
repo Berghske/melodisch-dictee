@@ -17,6 +17,29 @@ export interface BalkOpties {
   klinkt: number | null;
   /** Slot dat klaarstaat om ingevuld te worden. */
   cursor: number | null;
+  /** Kruisen of mollen bij de sleutel. */
+  voortekening?: { soort: 'kruis' | 'mol'; posities: number[] };
+}
+
+const VOORTEKEN_X = 39;
+
+function kruis(x: number, vy: number): string {
+  return (
+    `<g class="voorteken">` +
+    `<line class="dun" x1="${x - 2}" x2="${x - 2}" y1="${vy - 7.5}" y2="${vy + 8}"/>` +
+    `<line class="dun" x1="${x + 2}" x2="${x + 2}" y1="${vy - 8}" y2="${vy + 7.5}"/>` +
+    `<line class="dik" x1="${x - 4.6}" x2="${x + 4.6}" y1="${vy - 1.6}" y2="${vy - 4}"/>` +
+    `<line class="dik" x1="${x - 4.6}" x2="${x + 4.6}" y1="${vy + 4}" y2="${vy + 1.6}"/></g>`
+  );
+}
+
+function mol(x: number, vy: number): string {
+  return (
+    `<g class="voorteken">` +
+    `<line class="dun" x1="${x - 2.6}" x2="${x - 2.6}" y1="${vy - 13}" y2="${vy + 4.4}"/>` +
+    `<path class="buik" d="M${x - 2.6} ${vy - 1.6} C${x + 0.5} ${vy - 5.6} ${x + 5} ${vy - 3} ` +
+    `${x + 2} ${vy + 0.8} L${x - 2.6} ${vy + 4.4}"/></g>`
+  );
 }
 
 const EERSTE_X = 62;
@@ -83,6 +106,11 @@ export function tekenNotenbalk(slots: BalkSlot[], opties: BalkOpties): string {
     `<svg class="notenbalk" viewBox="0 -24 ${breedte + 4} 126" role="img" aria-label="Notenbalk">` +
     lijnen +
     `<path class="sleutel" d="${SOLSLEUTEL}"/><circle class="sleutelpunt" cx="15.5" cy="51" r="2.6"/>` +
+    (opties.voortekening?.posities ?? [])
+      .map((p, i) =>
+        (opties.voortekening!.soort === 'kruis' ? kruis : mol)(VOORTEKEN_X + i * 9, y(p)),
+      )
+      .join('') +
     `<line class="scheiding" x1="${EERSTE_X + 18}" x2="${EERSTE_X + 18}" y1="0" y2="40"/>` +
     inhoud +
     '</svg>'

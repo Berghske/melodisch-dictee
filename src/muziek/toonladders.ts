@@ -27,6 +27,8 @@ export interface Toonladder {
   drieklank: number[];
   /** Index in `noten` van de standaard startnoot (de grondnoot). */
   grondnoot: number;
+  /** Voortekening bij de sleutel: soort en plaats(en) op de notenbalk. */
+  voortekening?: { soort: Voorteken; posities: number[] };
 }
 
 export const DO_GROOT: Toonladder = {
@@ -63,7 +65,45 @@ export const LA_KLEIN: Toonladder = {
   grondnoot: 0,
 };
 
-export const TOONLADDERS: Toonladder[] = [DO_GROOT, LA_KLEIN];
+/** Fa groot: één mol (si mol), van fa4 tot fa5. */
+export const FA_GROOT: Toonladder = {
+  id: 'fa-groot',
+  naam: 'fa groot',
+  noten: [
+    { midi: 65, naam: 'fa', label: 'fa', balkpositie: 3 },
+    { midi: 67, naam: 'sol', label: 'sol', balkpositie: 4 },
+    { midi: 69, naam: 'la', label: 'la', balkpositie: 5 },
+    { midi: 70, naam: 'si', label: 'si♭', balkpositie: 6, voorteken: 'mol' },
+    { midi: 72, naam: 'do', label: 'do', balkpositie: 7 },
+    { midi: 74, naam: 're', label: 're', balkpositie: 8 },
+    { midi: 76, naam: 'mi', label: 'mi', balkpositie: 9 },
+    { midi: 77, naam: 'fa', label: 'hoge fa', balkpositie: 10 },
+  ],
+  drieklank: [0, 2, 4, 7],
+  grondnoot: 0,
+  voortekening: { soort: 'mol', posities: [6] },
+};
+
+/** Sol groot: één kruis (fa kruis), van sol4 tot sol5. */
+export const SOL_GROOT: Toonladder = {
+  id: 'sol-groot',
+  naam: 'sol groot',
+  noten: [
+    { midi: 67, naam: 'sol', label: 'sol', balkpositie: 4 },
+    { midi: 69, naam: 'la', label: 'la', balkpositie: 5 },
+    { midi: 71, naam: 'si', label: 'si', balkpositie: 6 },
+    { midi: 72, naam: 'do', label: 'do', balkpositie: 7 },
+    { midi: 74, naam: 're', label: 're', balkpositie: 8 },
+    { midi: 76, naam: 'mi', label: 'mi', balkpositie: 9 },
+    { midi: 78, naam: 'fa', label: 'fa♯', balkpositie: 10, voorteken: 'kruis' },
+    { midi: 79, naam: 'sol', label: 'hoge sol', balkpositie: 11 },
+  ],
+  drieklank: [0, 2, 4, 7],
+  grondnoot: 0,
+  voortekening: { soort: 'kruis', posities: [10] },
+};
+
+export const TOONLADDERS: Toonladder[] = [DO_GROOT, SOL_GROOT, FA_GROOT, LA_KLEIN];
 
 export function zoekToonladder(id: string): Toonladder {
   const gevonden = TOONLADDERS.find((t) => t.id === id);

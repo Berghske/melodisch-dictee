@@ -50,12 +50,18 @@ export function startApp(wortel: HTMLElement): void {
   const gekozenToonladder = () =>
     instellingen.toonladder === 'gemengd' ? null : zoekToonladder(instellingen.toonladder);
 
-  /** Bewaart de nieuwe klank, laadt ze en laat ze meteen horen met de drieklank. */
-  function kiesInstrument(id: string): void {
+  /** Bewaart de nieuwe klank en laadt ze. */
+  function wisselInstrument(id: string): Promise<void> {
     instellingen = { ...instellingen, instrument: id };
     opslag.bewaarInstellingen(instellingen);
     laden = klank.laad(zoekInstrument(id));
     laden.catch(() => {});
+    return laden;
+  }
+
+  /** Wisselt van klank en laat ze meteen horen met de drieklank. */
+  function kiesInstrument(id: string): void {
+    void wisselInstrument(id);
     const toonladder = gekozenToonladder() ?? TOONLADDERS[0]!;
     void speelVoorbeeld(planVooraf(toonladder, 'drieklank').gebeurtenissen);
   }
@@ -159,6 +165,7 @@ export function startApp(wortel: HTMLElement): void {
         toonReeksResultaat(wortel, samenvatting, { nieuweReeks: toonOefenen, start: toonStart });
       },
       bijStoppen: toonStart,
+      bijInstrument: wisselInstrument,
     });
   }
 

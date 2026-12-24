@@ -19,20 +19,30 @@ export interface Instrument {
 const CC_BY_3 = { naam: 'CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/' };
 
 const TONEJS_INSTRUMENTS = 'https://github.com/nbrosowsky/tonejs-instruments';
+const MIDI_JS_SOUNDFONTS = 'https://github.com/gleitz/midi-js-soundfonts';
 const VSCO =
   'Versilian Studios Chamber Orchestra 2 Community Edition, via de verzameling tonejs-instruments van N. Brosowsky';
+const FLUID =
+  'Fluid R3 GM-soundfont van Frank Wen, via de verzameling midi-js-soundfonts van B. Gleitzman';
 
-/** Eén sample per kleine terts, van fa#3 tot re#5. */
-const kleineTertsen = (kruis: string, mol = kruis) => [
-  { midi: 54, bestand: mol === kruis ? 'Fs3' : 'Gb3' },
-  { midi: 57, bestand: 'A3' },
-  { midi: 60, bestand: 'C4' },
-  { midi: 63, bestand: mol === kruis ? 'Ds4' : 'Eb4' },
-  { midi: 66, bestand: mol === kruis ? 'Fs4' : 'Gb4' },
-  { midi: 69, bestand: 'A4' },
-  { midi: 72, bestand: 'C5' },
-  { midi: 75, bestand: mol === kruis ? 'Ds5' : 'Eb5' },
-];
+/**
+ * Eén sample per kleine terts, van fa#3 tot fa#5: genoeg voor sol3 tot sol5.
+ * De bestandsnamen gebruiken kruisen (Fs, Ds) of mollen (Gb, Eb), naargelang de bron.
+ */
+const kleineTertsen = (schrijfwijze: 'kruis' | 'mol') => {
+  const [fa, re] = schrijfwijze === 'kruis' ? ['Fs', 'Ds'] : ['Gb', 'Eb'];
+  return [
+    { midi: 54, bestand: `${fa}3` },
+    { midi: 57, bestand: 'A3' },
+    { midi: 60, bestand: 'C4' },
+    { midi: 63, bestand: `${re}4` },
+    { midi: 66, bestand: `${fa}4` },
+    { midi: 69, bestand: 'A4' },
+    { midi: 72, bestand: 'C5' },
+    { midi: 75, bestand: `${re}5` },
+    { midi: 78, bestand: `${fa}5` },
+  ];
+};
 
 export const INSTRUMENTEN: Instrument[] = [
   {
@@ -40,7 +50,7 @@ export const INSTRUMENTEN: Instrument[] = [
     naam: 'vleugel',
     groep: 'piano',
     map: 'vleugel',
-    samples: kleineTertsen('s'),
+    samples: kleineTertsen('kruis'),
     bron: 'Salamander Grand Piano (Yamaha C5) van Alexander Holm, via Tonejs/audio',
     licentie: CC_BY_3,
     bronUrl: 'https://github.com/Tonejs/audio',
@@ -50,7 +60,7 @@ export const INSTRUMENTEN: Instrument[] = [
     naam: 'buffetpiano',
     groep: 'piano',
     map: 'buffetpiano',
-    samples: kleineTertsen('s'),
+    samples: kleineTertsen('kruis'),
     bron: VSCO,
     licentie: CC_BY_3,
     bronUrl: TONEJS_INSTRUMENTS,
@@ -60,10 +70,10 @@ export const INSTRUMENTEN: Instrument[] = [
     naam: 'elektrische piano',
     groep: 'piano',
     map: 'epiano',
-    samples: kleineTertsen('s', 'b'),
-    bron: 'Fluid R3 GM-soundfont van Frank Wen, via de verzameling midi-js-soundfonts van B. Gleitzman',
+    samples: kleineTertsen('mol'),
+    bron: FLUID,
     licentie: CC_BY_3,
-    bronUrl: 'https://github.com/gleitz/midi-js-soundfonts',
+    bronUrl: MIDI_JS_SOUNDFONTS,
   },
   {
     id: 'viool',
@@ -79,6 +89,7 @@ export const INSTRUMENTEN: Instrument[] = [
       { midi: 69, bestand: 'A4' },
       { midi: 72, bestand: 'C5' },
       { midi: 76, bestand: 'E5' },
+      { midi: 79, bestand: 'G5' },
     ],
     bron: VSCO,
     licentie: CC_BY_3,
@@ -89,7 +100,7 @@ export const INSTRUMENTEN: Instrument[] = [
     naam: 'orgel',
     groep: 'ander',
     map: 'orgel',
-    samples: kleineTertsen('s'),
+    samples: kleineTertsen('kruis'),
     bron: VSCO,
     licentie: CC_BY_3,
     bronUrl: TONEJS_INSTRUMENTS,
@@ -99,20 +110,10 @@ export const INSTRUMENTEN: Instrument[] = [
     naam: 'gitaar',
     groep: 'ander',
     map: 'gitaar',
-    samples: [
-      { midi: 54, bestand: 'Fs3' },
-      { midi: 57, bestand: 'A3' },
-      { midi: 60, bestand: 'C4' },
-      { midi: 63, bestand: 'Ds4' },
-      { midi: 66, bestand: 'Fs4' },
-      { midi: 69, bestand: 'A4' },
-      { midi: 72, bestand: 'C5' },
-      { midi: 74, bestand: 'D5' },
-    ],
-    bron:
-      'University of Iowa Musical Instrument Samples (akoestische gitaar), via de verzameling tonejs-instruments van N. Brosowsky',
+    samples: kleineTertsen('mol'),
+    bron: FLUID,
     licentie: CC_BY_3,
-    bronUrl: TONEJS_INSTRUMENTS,
+    bronUrl: MIDI_JS_SOUNDFONTS,
   },
 ];
 

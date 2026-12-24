@@ -16,14 +16,9 @@ buffetpiano/, viool/, orgel/
   die de samples aanbiedt onder CC BY 3.0
   Bron: https://github.com/nbrosowsky/tonejs-instruments
 
-gitaar/
-  University of Iowa Musical Instrument Samples (akoestische gitaar)
-  Overgenomen uit de verzameling tonejs-instruments van Nicholaus P. Brosowsky,
-  die de samples aanbiedt onder CC BY 3.0
-  Bron: https://github.com/nbrosowsky/tonejs-instruments
-
-epiano/
-  Fluid R3 GM-soundfont (Frank Wen), klank "electric piano 1"
+epiano/, gitaar/
+  Fluid R3 GM-soundfont (Frank Wen), klanken "electric piano 1" en
+  "acoustic guitar (nylon)"
   Overgenomen uit de verzameling midi-js-soundfonts van Benjamin Gleitzman,
   die deze soundfont aanbiedt onder CC BY 3.0
   Bron: https://github.com/gleitz/midi-js-soundfonts

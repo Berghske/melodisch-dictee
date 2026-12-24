@@ -5,6 +5,7 @@ import { controleer, type SetjeResultaat } from '../muziek/controle';
 import type { Instellingen } from '../muziek/instellingen';
 import { Reeks, type Opgave, type ReeksSamenvatting } from '../muziek/reeks';
 import { tekenNotenbalk, type BalkSlot } from './notenbalk';
+import { instrumentSelect } from './schermen';
 
 export interface OefenschermOpties {
   klank: Klank;
@@ -13,6 +14,8 @@ export interface OefenschermOpties {
   bijEinde: (samenvatting: ReeksSamenvatting) => void;
   /** De reeks werd voortijdig gestopt. */
   bijStoppen: () => void;
+  /** Een andere klank is gekozen; de belofte is klaar zodra ze geladen is. */
+  bijInstrument: (id: string) => Promise<void>;
 }
 
 export function toonOefenscherm(wortel: HTMLElement, opties: OefenschermOpties): void {
@@ -39,6 +42,7 @@ export function toonOefenscherm(wortel: HTMLElement, opties: OefenschermOpties):
         <section class="paneel">
           <div class="toonaard">
             <span id="toonaard"></span>
+            ${instrumentSelect(instellingen.instrument, 'keuzelijst klein')}
             <button class="knop klein" data-actie="toonladder">♪ Toonladder</button>
           </div>
           <div id="balk"></div>
@@ -84,6 +88,7 @@ export function toonOefenscherm(wortel: HTMLElement, opties: OefenschermOpties):
     el('balk').innerHTML = tekenNotenbalk(slots, {
       klinkt,
       cursor: resultaat || cursor === null ? null : cursor + 1,
+      voortekening: toonladder.voortekening,
     });
     el('status').textContent = status || rustTekst();
   }
@@ -267,6 +272,26 @@ export function toonOefenscherm(wortel: HTMLElement, opties: OefenschermOpties):
     if (resultaat || index < 0) return;
     cursor = index;
     tekenBalk();
+  });
+
+  // Andere klank: laden en het setje (of de oplossing) opnieuw laten horen.
+  const instrument = wortel.querySelector<HTMLSelectElement>('#instrument')!;
+  instrument.addEventListener('change', async () => {
+    stopAfspelen();
+    const aanvraag = aanvragen;
+    klinkt = null;
+    status = 'Klank laden…';
+    tekenBalk();
+    try {
+      await opties.bijInstrument(instrument.value);
+    } catch {
+      status = 'De klank kon niet geladen worden';
+      tekenBalk();
+      return;
+    }
+    if (aanvraag !== aanvragen) return;
+    if (resultaat) void speel(planSetje(opgave.toonladder, opgave.setje), 'Oplossing…');
+    else speelSetje(false);
   });
 
   wortel.querySelector<HTMLElement>('[data-actie="toonladder"]')!.addEventListener('click', () => {
