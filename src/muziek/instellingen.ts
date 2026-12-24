@@ -13,6 +13,10 @@ export interface Instellingen {
   aantalSetjes: number;
   /** Id van het instrument waarmee gespeeld wordt. */
   instrument: string;
+  /** Na elke ingevulde noot meteen tonen of ze juist is. */
+  directeFeedback: boolean;
+  /** De gekozen noot laten horen bij het invullen. */
+  nootHoren: boolean;
 }
 
 export const TEMPO_MIN = 40;
@@ -25,4 +29,6 @@ export const STANDAARD_INSTELLINGEN: Instellingen = {
   vooraf: 'uit',
   aantalSetjes: 10,
   instrument: 'vleugel',
+  directeFeedback: false,
+  nootHoren: false,
 };

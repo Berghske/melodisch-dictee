@@ -35,7 +35,7 @@ describe('instellingen', () => {
 
   it('bewaart en leest terug', () => {
     const opslag = new Opslag(geheugen());
-    const eigen = { toonladder: 'gemengd', niveau: 2, tempo: 84, vooraf: 'drieklank', aantalSetjes: 20, instrument: 'viool' } as const;
+    const eigen = { toonladder: 'gemengd', niveau: 2, tempo: 84, vooraf: 'drieklank', aantalSetjes: 20, instrument: 'viool', directeFeedback: true, nootHoren: true } as const;
     opslag.bewaarInstellingen(eigen);
     expect(opslag.laadInstellingen()).toEqual(eigen);
   });

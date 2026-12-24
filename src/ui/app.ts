@@ -2,7 +2,9 @@ import { zoekInstrument } from '../audio/instrumenten';
 import { Klank } from '../audio/klank';
 import { speelReeks, type Afspeelbeurt } from '../audio/speler';
 import { planToonladder, planVooraf, type Gebeurtenis } from '../muziek/afspeelplan';
-import type { ReeksSamenvatting } from '../muziek/reeks';
+import { LEERSTAPPEN, Leerreeks, isGeslaagd, werkVoortgangBij } from '../muziek/leerpad';
+import { Reeks } from '../muziek/reeks';
+import { intervalGewichten } from '../muziek/statistiek';
 import { TOONLADDERS, zoekToonladder } from '../muziek/toonladders';
 import { Opslag } from '../opslag/opslag';
 import { toonOefenscherm } from './oefenscherm';
@@ -11,6 +13,8 @@ import {
   keuzegroep,
   toonHistoriek,
   toonInstellingen,
+  toonLeerpad,
+  toonLeerResultaat,
   toonOver,
   toonReeksResultaat,
   TOONLADDERKEUZES,
@@ -69,6 +73,8 @@ export function startApp(wortel: HTMLElement): void {
   function toonStart(): void {
     const i = instellingen;
     const toonladder = gekozenToonladder();
+    const voortgang = opslag.laadLeerpad();
+    const geslaagd = LEERSTAPPEN.filter((s) => isGeslaagd(voortgang, s.id)).length;
     wortel.innerHTML = `
       <div class="scherm start">
         <h1>Melodisch dictee</h1>
@@ -81,15 +87,21 @@ export function startApp(wortel: HTMLElement): void {
         <p class="samenvatting">niveau ${i.niveau} · tempo ${i.tempo} · ${i.aantalSetjes} setjes${VOORAF_TEKST[i.vooraf]}</p>
         <button class="knop hoofd groot" id="start" disabled>Klank laden…</button>
         <p class="fout" id="fout" hidden></p>
+        <button class="knop groot" id="leerpad" disabled>
+          Leerpad · stap voor stap (${geslaagd}/${LEERSTAPPEN.length})
+        </button>
         <button class="knop groot" id="instellingen">Instellingen</button>
         <button class="knop groot" id="resultaten">Resultaten</button>
         <button class="knop tekst" id="over">Over deze app</button>
       </div>`;
     const start = wortel.querySelector<HTMLButtonElement>('#start')!;
+    const leerpad = wortel.querySelector<HTMLButtonElement>('#leerpad')!;
+    leerpad.addEventListener('click', toonLeerpadScherm);
     laden
       .then(() => {
         start.disabled = false;
         start.textContent = 'Start oefenreeks';
+        leerpad.disabled = false;
       })
       .catch(() => {
         const fout = wortel.querySelector<HTMLElement>('#fout')!;
@@ -157,14 +169,59 @@ export function startApp(wortel: HTMLElement): void {
 
   function toonOefenen(): void {
     stopVoorbeeld();
+    // Intervallen die vaak fout gaan, komen vaker terug.
+    const reeks = new Reeks(instellingen, Math.random, intervalGewichten(opslag.laadHistoriek()));
     toonOefenscherm(wortel, {
       klank,
       instellingen,
-      bijEinde: (samenvatting: ReeksSamenvatting) => {
+      bron: reeks,
+      bijEinde: () => {
+        const samenvatting = reeks.samenvatting();
         opslag.voegReeksToe(samenvatting);
         toonReeksResultaat(wortel, samenvatting, { nieuweReeks: toonOefenen, start: toonStart });
       },
       bijStoppen: toonStart,
+      bijInstrument: wisselInstrument,
+    });
+  }
+
+  /** Het leerpad volgt de gekozen toonladder; bij 'gemengd' de eerste. */
+  const leerToonladder = () => gekozenToonladder() ?? TOONLADDERS[0]!;
+
+  function toonLeerpadScherm(): void {
+    stopVoorbeeld();
+    toonLeerpad(wortel, leerToonladder(), opslag.laadLeerpad(), toonLeerstap, toonStart);
+  }
+
+  function toonLeerstap(index: number): void {
+    const stap = LEERSTAPPEN[index];
+    if (!stap) return toonLeerpadScherm();
+    const reeks = new Leerreeks(stap, leerToonladder());
+    toonOefenscherm(wortel, {
+      klank,
+      instellingen,
+      bron: reeks,
+      titel: (nummer, totaal) => `Stap ${index + 1} · vraag ${nummer} van ${totaal}`,
+      bijEinde: () => {
+        const voortgang = werkVoortgangBij(opslag.laadLeerpad(), stap.id, reeks.score);
+        opslag.bewaarLeerpad(voortgang);
+        toonLeerResultaat(
+          wortel,
+          {
+            stap,
+            nummer: index + 1,
+            score: reeks.score,
+            hints: reeks.hints,
+            beste: voortgang[stap.id]!.beste,
+          },
+          {
+            volgendeStap: index + 1 < LEERSTAPPEN.length ? () => toonLeerstap(index + 1) : null,
+            opnieuw: () => toonLeerstap(index),
+            leerpad: toonLeerpadScherm,
+          },
+        );
+      },
+      bijStoppen: toonLeerpadScherm,
       bijInstrument: wisselInstrument,
     });
   }

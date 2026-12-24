@@ -8,6 +8,20 @@ export interface IntervalRegel {
   foutgraad: number;
 }
 
+/** Vanaf dit aantal pogingen telt een interval mee als zwak punt. */
+export const MIN_POGINGEN_ZWAK = 5;
+
+/** Foutgraad per interval dat al vaak genoeg voorkwam en minstens één keer fout ging. */
+export function intervalGewichten(reeksen: ReeksSamenvatting[]): Record<string, number> {
+  const gewichten: Record<string, number> = {};
+  for (const regel of intervalOverzicht(reeksen)) {
+    if (regel.pogingen >= MIN_POGINGEN_ZWAK && regel.fout > 0) {
+      gewichten[regel.interval] = regel.foutgraad;
+    }
+  }
+  return gewichten;
+}
+
 /** Telt de intervallen van alle reeksen samen; vaakst fout eerst. */
 export function intervalOverzicht(reeksen: ReeksSamenvatting[]): IntervalRegel[] {
   const totaal = new Map<string, { pogingen: number; fout: number }>();

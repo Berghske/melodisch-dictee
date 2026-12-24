@@ -7,9 +7,19 @@ import {
   type Instellingen,
   type Vooraf,
 } from '../muziek/instellingen';
+import {
+  LEERSTAPPEN,
+  SLAAGGRENS,
+  VRAGEN_PER_STAP,
+  isGeslaagd,
+  isOpen,
+  stapUitleg,
+  type Leerstap,
+  type Leervoortgang,
+} from '../muziek/leerpad';
 import type { ReeksSamenvatting } from '../muziek/reeks';
 import { intervalOverzicht, type IntervalRegel } from '../muziek/statistiek';
-import { TOONLADDERS } from '../muziek/toonladders';
+import { TOONLADDERS, type Toonladder } from '../muziek/toonladders';
 
 export function toonladderNaam(id: string): string {
   return id === 'gemengd' ? 'gemengd' : (TOONLADDERS.find((t) => t.id === id)?.naam ?? id);
@@ -128,6 +138,25 @@ export function toonInstellingen(
           [5, 10, 15, 20].map((n) => ({ waarde: n, tekst: String(n) })),
           huidig.aantalSetjes,
         )}
+        ${keuzegroep(
+          'directeFeedback',
+          'Feedback',
+          [
+            { waarde: 'uit', tekst: 'na het hele setje' },
+            { waarde: 'aan', tekst: 'meteen per noot' },
+          ],
+          huidig.directeFeedback ? 'aan' : 'uit',
+        )}
+        ${keuzegroep(
+          'nootHoren',
+          'Gekozen noot laten horen',
+          [
+            { waarde: 'uit', tekst: 'nee' },
+            { waarde: 'aan', tekst: 'ja' },
+          ],
+          huidig.nootHoren ? 'aan' : 'uit',
+        )}
+        <p class="zacht klein">Deze hulp geldt voor het vrije oefenen en voor het leerpad.</p>
       </div>`;
     bijTerug(wortel, terug);
 
@@ -148,7 +177,12 @@ export function toonInstellingen(
       knop.addEventListener('click', () => {
         const groep = knop.dataset.groep as keyof Instellingen;
         const ruw = knop.dataset.waarde!;
-        const waarde = groep === 'niveau' || groep === 'aantalSetjes' ? Number(ruw) : ruw;
+        const waarde =
+          groep === 'niveau' || groep === 'aantalSetjes'
+            ? Number(ruw)
+            : groep === 'directeFeedback' || groep === 'nootHoren'
+              ? ruw === 'aan'
+              : ruw;
         huidig = { ...huidig, [groep]: waarde };
         const scroll = window.scrollY;
         teken();
@@ -197,7 +231,7 @@ export function toonReeksResultaat(
       <h1>Resultaat</h1>
       ${cijfers(s)}
       <p class="zacht">${toonladderNaam(s.toonladder)} · niveau ${s.niveau} · tempo ${s.tempo} ·
-        ${s.herbeluisterd} keer opnieuw beluisterd</p>
+        ${s.herbeluisterd} keer opnieuw beluisterd${s.hints ? ` · ${s.hints} keer hulp gebruikt` : ''}</p>
       <section class="veld">
         <h2>Fout in deze reeks</h2>
         ${intervalLijst(fout, 'Geen enkele fout. Knap!')}
@@ -257,6 +291,84 @@ export function toonHistoriek(
       wis();
     }
   });
+}
+
+/* ---------- Leerpad ---------- */
+
+/** Overzicht van de stappen, met per stap de beste score of een slotje. */
+export function toonLeerpad(
+  wortel: HTMLElement,
+  toonladder: Toonladder,
+  voortgang: Leervoortgang,
+  kies: (index: number) => void,
+  terug: () => void,
+): void {
+  const geslaagd = LEERSTAPPEN.filter((s) => isGeslaagd(voortgang, s.id)).length;
+  const stappen = LEERSTAPPEN.map((stap, i) => {
+    const open = isOpen(voortgang, i);
+    const v = voortgang[stap.id];
+    const stand = !open
+      ? 'op slot'
+      : v
+        ? `${isGeslaagd(voortgang, stap.id) ? '✓ ' : ''}beste: ${procent(v.beste, 1)}`
+        : 'nieuw';
+    return `
+      <li>
+        <button class="knop stap ${isGeslaagd(voortgang, stap.id) ? 'geslaagd' : ''}" data-stap="${i}"
+                ${open ? '' : 'disabled'}>
+          <span class="stapnummer">${i + 1}</span>
+          <span class="staptekst"><strong>${stap.titel}</strong>
+            <span>${stapUitleg(stap, toonladder)}</span></span>
+          <span class="stapstand">${stand}</span>
+        </button>
+      </li>`;
+  }).join('');
+  wortel.innerHTML = `
+    <div class="scherm lijst">
+      ${kop('Leerpad')}
+      <p class="zacht">${toonladder.naam} · ${geslaagd} van ${LEERSTAPPEN.length} stappen geslaagd.
+        Elke stap telt ${VRAGEN_PER_STAP} vragen; vanaf ${Math.round(SLAAGGRENS * 100)} % juist komt
+        de volgende stap vrij.</p>
+      <ul class="stappen">${stappen}</ul>
+    </div>`;
+  bijTerug(wortel, terug);
+  wortel.querySelectorAll<HTMLButtonElement>('[data-stap]').forEach((knop) =>
+    knop.addEventListener('click', () => kies(Number(knop.dataset.stap))),
+  );
+}
+
+/** Resultaat van één beurt van een stap. */
+export function toonLeerResultaat(
+  wortel: HTMLElement,
+  gegevens: { stap: Leerstap; nummer: number; score: number; hints: number; beste: number },
+  acties: { volgendeStap: (() => void) | null; opnieuw: () => void; leerpad: () => void },
+): void {
+  const { stap, score } = gegevens;
+  const geslaagd = score >= SLAAGGRENS;
+  const grens = Math.round(SLAAGGRENS * 100);
+  const boodschap = geslaagd
+    ? acties.volgendeStap
+      ? 'Geslaagd! De volgende stap is vrij.'
+      : 'Geslaagd! Dit was de laatste stap: je kan het volledige dictee.'
+    : `Nog niet geslaagd: je hebt ${grens} % nodig. Probeer het gerust opnieuw.`;
+  wortel.innerHTML = `
+    <div class="scherm lijst">
+      <h1>Stap ${gegevens.nummer}: ${stap.titel}</h1>
+      <div class="cijfers">
+        <div><strong>${procent(score, 1)}</strong><span>juist</span></div>
+        <div><strong>${procent(gegevens.beste, 1)}</strong><span>beste score</span></div>
+      </div>
+      <p class="uitslag ${geslaagd ? 'juist' : ''}">${boodschap}</p>
+      ${gegevens.hints ? `<p class="zacht">${gegevens.hints} keer hulp gebruikt.</p>` : ''}
+      <div class="onderaan">
+        ${geslaagd && acties.volgendeStap ? '<button class="knop hoofd groot" id="verder">Volgende stap</button>' : ''}
+        <button class="knop groot ${geslaagd && acties.volgendeStap ? '' : 'hoofd'}" id="opnieuw">Opnieuw</button>
+        <button class="knop groot" id="leerpad">Naar het leerpad</button>
+      </div>
+    </div>`;
+  wortel.querySelector('#verder')?.addEventListener('click', () => acties.volgendeStap?.());
+  wortel.querySelector('#opnieuw')!.addEventListener('click', acties.opnieuw);
+  wortel.querySelector('#leerpad')!.addEventListener('click', acties.leerpad);
 }
 
 /* ---------- Over ---------- */

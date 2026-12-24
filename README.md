@@ -67,7 +67,7 @@ Een PWA kan alleen geïnstalleerd worden vanaf een https-adres (of vanaf
 
 | Map | Inhoud |
 |---|---|
-| `src/muziek` | Muzieklogica zonder browser of interface: toonladders, generator, controle, reeks en score, afspeelplan, statistiek |
+| `src/muziek` | Muzieklogica zonder browser of interface: toonladders, generator, controle, reeks en score, leerpad, afspeelplan, statistiek |
 | `src/audio` | Klank via de Web Audio API: instrumenten, samples laden, noten inplannen |
 | `src/opslag` | Instellingen en historiek in localStorage |
 | `src/ui` | Schermen, notenbalk (SVG) en opmaak |
@@ -86,6 +86,15 @@ en plaats op de notenbalk); die wordt naast de sleutel getekend. Liggen de
 noten buiten sol3 tot sol5, voeg dan ook samples toe in
 `src/audio/instrumenten.ts`.
 
+### Het leerpad aanpassen
+
+De stappen van het leerpad staan in `LEERSTAPPEN` in `src/muziek/leerpad.ts`.
+Er zijn vier soorten: `richting` (omhoog of omlaag), `stapsprong` (stap of
+sprong), `trap` (één noot na de grondnoot, gekozen uit `pool`) en `melodie`
+(`teRaden` noten, `niveau` 1 of 2). Een stap telt `VRAGEN_PER_STAP` vragen en
+is geslaagd vanaf `SLAAGGRENS`; dan komt de volgende stap vrij. Geef een nieuwe
+stap een eigen `id`: daaronder wordt de voortgang bewaard.
+
 ### Een instrument toevoegen
 
 Zet de mp3-bestanden in een nieuwe map onder `public/samples` en voeg in
@@ -96,7 +105,7 @@ Vul ook `public/samples/LICENTIE.txt` aan.
 
 ## Gegevens
 
-Instellingen en resultaten blijven op het toestel (localStorage). Er is geen
+Instellingen, resultaten en de voortgang van het leerpad blijven op het toestel (localStorage). Er is geen
 account en geen server.
 
 ## Bronvermelding

@@ -353,6 +353,107 @@ h1 {
   font-size: 1.2rem;
 }
 
+/* Directe feedback: noot die voor dit vak al fout bleek */
+.knop.noot.mis {
+  border-color: var(--fout);
+  color: var(--fout);
+  text-decoration: line-through;
+}
+
+/* Twee antwoordknoppen: omhoog of omlaag, stap of sprong */
+.keuze2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.keuze2 .knop {
+  min-height: 84px;
+}
+
+.hulprij {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hulprij span {
+  flex: 0 0 auto;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--zacht);
+}
+
+.hulprij .knop {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
+}
+
+/* Leerpad */
+.stappen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.knop.stap {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-size: 1rem;
+}
+
+.knop.stap.geslaagd {
+  border-color: var(--juist);
+}
+
+.stapnummer {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--hoofd);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.knop.stap.geslaagd .stapnummer {
+  background: var(--juist);
+}
+
+.staptekst {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.staptekst span {
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--zacht);
+}
+
+.stapstand {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--zacht);
+  white-space: nowrap;
+}
+
+.knop.stap.geslaagd .stapstand {
+  color: var(--juist);
+}
+
 .rij {
   display: grid;
   grid-template-columns: 1fr 2fr;

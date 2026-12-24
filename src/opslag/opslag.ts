@@ -8,11 +8,13 @@ import {
   type Instellingen,
   type Vooraf,
 } from '../muziek/instellingen';
+import { maakVoortgangGeldig, type Leervoortgang } from '../muziek/leerpad';
 import type { ReeksSamenvatting } from '../muziek/reeks';
 import { TOONLADDERS } from '../muziek/toonladders';
 
 const SLEUTEL_INSTELLINGEN = 'melodisch-dictee.instellingen';
 const SLEUTEL_HISTORIEK = 'melodisch-dictee.historiek';
+const SLEUTEL_LEERPAD = 'melodisch-dictee.leerpad';
 
 /** Aantal reeksen dat bewaard blijft; oudere vallen weg. */
 export const MAX_REEKSEN = 200;
@@ -46,6 +48,8 @@ export function maakGeldig(ruw: unknown): Instellingen {
     vooraf: VOORAF.includes(r.vooraf as Vooraf) ? (r.vooraf as Vooraf) : s.vooraf,
     aantalSetjes: begrens(r.aantalSetjes, MIN_SETJES, MAX_SETJES, s.aantalSetjes),
     instrument: INSTRUMENTEN.some((i) => i.id === r.instrument) ? (r.instrument as string) : s.instrument,
+    directeFeedback: typeof r.directeFeedback === 'boolean' ? r.directeFeedback : s.directeFeedback,
+    nootHoren: typeof r.nootHoren === 'boolean' ? r.nootHoren : s.nootHoren,
   };
 }
 
@@ -85,6 +89,14 @@ export class Opslag {
 
   voegReeksToe(reeks: ReeksSamenvatting): void {
     this.schrijf(SLEUTEL_HISTORIEK, [...this.laadHistoriek(), reeks].slice(-MAX_REEKSEN));
+  }
+
+  laadLeerpad(): Leervoortgang {
+    return maakVoortgangGeldig(this.lees(SLEUTEL_LEERPAD));
+  }
+
+  bewaarLeerpad(voortgang: Leervoortgang): void {
+    this.schrijf(SLEUTEL_LEERPAD, voortgang);
   }
 
   wisHistoriek(): void {
