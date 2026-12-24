@@ -43,8 +43,20 @@ export const TOONLADDERKEUZES: Keuze<string>[] = [
   { waarde: 'gemengd', tekst: 'gemengd' },
 ];
 
-const instrumentKeuzes = (groep: 'piano' | 'ander'): Keuze<string>[] =>
-  INSTRUMENTEN.filter((i) => i.groep === groep).map((i) => ({ waarde: i.id, tekst: i.naam }));
+/** Keuzelijst voor de klank, met de piano's en de andere instrumenten gegroepeerd. */
+export function instrumentKeuze(huidig: string): string {
+  const groep = (soort: 'piano' | 'ander', titel: string) =>
+    `<optgroup label="${titel}">${INSTRUMENTEN.filter((i) => i.groep === soort)
+      .map((i) => `<option value="${i.id}" ${i.id === huidig ? 'selected' : ''}>${i.naam}</option>`)
+      .join('')}</optgroup>`;
+  return `
+    <section class="veld">
+      <h2><label for="instrument">Klank</label></h2>
+      <select class="keuzelijst" id="instrument">
+        ${groep('piano', 'Piano')}${groep('ander', 'Ander instrument')}
+      </select>
+    </section>`;
+}
 
 export function keuzegroep<T extends string | number>(
   naam: string,
@@ -80,8 +92,7 @@ export function toonInstellingen(
           TOONLADDERKEUZES,
           huidig.toonladder,
         )}
-        ${keuzegroep('instrument', 'Klank · piano', instrumentKeuzes('piano'), huidig.instrument)}
-        ${keuzegroep('instrument', 'Klank · ander instrument', instrumentKeuzes('ander'), huidig.instrument)}
+        ${instrumentKeuze(huidig.instrument)}
         ${keuzegroep(
           'niveau',
           'Niveau',
@@ -120,6 +131,12 @@ export function toonInstellingen(
       huidig = { ...huidig, tempo: Number(tempo.value) };
       wortel.querySelector('#tempoTekst')!.textContent = tempo.value;
       bewaar(huidig, 'tempo');
+    });
+
+    const instrument = wortel.querySelector<HTMLSelectElement>('#instrument')!;
+    instrument.addEventListener('change', () => {
+      huidig = { ...huidig, instrument: instrument.value };
+      bewaar(huidig, 'instrument');
     });
 
     wortel.querySelectorAll<HTMLButtonElement>('[data-groep]').forEach((knop) =>

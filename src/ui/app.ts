@@ -7,6 +7,7 @@ import { TOONLADDERS, zoekToonladder } from '../muziek/toonladders';
 import { Opslag } from '../opslag/opslag';
 import { toonOefenscherm } from './oefenscherm';
 import {
+  instrumentKeuze,
   keuzegroep,
   toonHistoriek,
   toonInstellingen,
@@ -49,6 +50,16 @@ export function startApp(wortel: HTMLElement): void {
   const gekozenToonladder = () =>
     instellingen.toonladder === 'gemengd' ? null : zoekToonladder(instellingen.toonladder);
 
+  /** Bewaart de nieuwe klank, laadt ze en laat ze meteen horen met de drieklank. */
+  function kiesInstrument(id: string): void {
+    instellingen = { ...instellingen, instrument: id };
+    opslag.bewaarInstellingen(instellingen);
+    laden = klank.laad(zoekInstrument(id));
+    laden.catch(() => {});
+    const toonladder = gekozenToonladder() ?? TOONLADDERS[0]!;
+    void speelVoorbeeld(planVooraf(toonladder, 'drieklank').gebeurtenissen);
+  }
+
   function toonStart(): void {
     const i = instellingen;
     const toonladder = gekozenToonladder();
@@ -60,8 +71,8 @@ export function startApp(wortel: HTMLElement): void {
         <button class="knop" id="beluister" ${toonladder ? '' : 'disabled'}>
           ♪ ${toonladder ? `Toonladder ${toonladder.naam} beluisteren` : 'Toonladder beluisteren'}
         </button>
-        <p class="samenvatting">${zoekInstrument(i.instrument).naam} · niveau ${i.niveau} ·
-          tempo ${i.tempo} · ${i.aantalSetjes} setjes${VOORAF_TEKST[i.vooraf]}</p>
+        ${instrumentKeuze(i.instrument)}
+        <p class="samenvatting">niveau ${i.niveau} · tempo ${i.tempo} · ${i.aantalSetjes} setjes${VOORAF_TEKST[i.vooraf]}</p>
         <button class="knop hoofd groot" id="start" disabled>Klank laden…</button>
         <p class="fout" id="fout" hidden></p>
         <button class="knop groot" id="instellingen">Instellingen</button>
@@ -89,6 +100,11 @@ export function startApp(wortel: HTMLElement): void {
         toonStart();
       }),
     );
+    const instrument = wortel.querySelector<HTMLSelectElement>('#instrument')!;
+    instrument.addEventListener('change', () => {
+      kiesInstrument(instrument.value);
+      toonStart();
+    });
     wortel.querySelector('#beluister')!.addEventListener('click', () => {
       if (toonladder) void speelVoorbeeld(planToonladder(toonladder));
     });
@@ -110,15 +126,9 @@ export function startApp(wortel: HTMLElement): void {
       wortel,
       instellingen,
       (nieuw, gewijzigd) => {
+        if (gewijzigd === 'instrument') return kiesInstrument(nieuw.instrument);
         instellingen = nieuw;
         opslag.bewaarInstellingen(nieuw);
-        if (gewijzigd === 'instrument') {
-          // Nieuwe klank laden en meteen laten horen met de drieklank.
-          laden = klank.laad(zoekInstrument(nieuw.instrument));
-          laden.catch(() => {});
-          const toonladder = gekozenToonladder() ?? TOONLADDERS[0]!;
-          void speelVoorbeeld(planVooraf(toonladder, 'drieklank').gebeurtenissen);
-        }
       },
       () => {
         stopVoorbeeld();

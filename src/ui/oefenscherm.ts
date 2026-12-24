@@ -51,6 +51,14 @@ export function toonOefenscherm(wortel: HTMLElement, opties: OefenschermOpties):
   const el = (id: string) => wortel.querySelector<HTMLElement>(`#${id}`)!;
   const aantalTeRaden = () => opgave.setje.noten.length - 1;
 
+  /** Uitleg onder de notenbalk wanneer er niets speelt. */
+  function rustTekst(): string {
+    if (resultaat) return '';
+    if (cursor !== null && antwoord[cursor] != null) return 'Kies de juiste noot voor dit vak';
+    if (antwoord.some((a) => a !== null)) return 'Tik op een noot op de balk om ze te wijzigen';
+    return 'Vul de 4 noten in';
+  }
+
   function tekenBalk(): void {
     const { toonladder, setje } = opgave;
     const start = toonladder.noten[setje.noten[0]!]!;
@@ -77,7 +85,7 @@ export function toonOefenscherm(wortel: HTMLElement, opties: OefenschermOpties):
       klinkt,
       cursor: resultaat || cursor === null ? null : cursor + 1,
     });
-    el('status').textContent = status;
+    el('status').textContent = status || rustTekst();
   }
 
   function tekenKop(): void {
@@ -152,7 +160,7 @@ export function toonOefenscherm(wortel: HTMLElement, opties: OefenschermOpties):
     if (beurt === dezeBeurt) {
       beurt = null;
       klinkt = null;
-      status = resultaat ? '' : 'Vul de 4 noten in';
+      status = '';
       tekenBalk();
     }
   }

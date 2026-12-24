@@ -409,6 +409,36 @@ h1 {
   stroke-dasharray: 3 2;
 }
 
+.notenbalk .slot {
+  cursor: pointer;
+}
+
+/* Aangeduide noot die gewijzigd kan worden */
+.notenbalk .slot.cursor .noot ellipse {
+  fill: #2f6fd0;
+}
+
+.notenbalk .slot.cursor .noot .stok {
+  stroke: #2f6fd0;
+}
+
+.notenbalk .slot.cursor .label {
+  fill: #2f6fd0;
+}
+
+.keuzelijst {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rand);
+  border-radius: 14px;
+  background: var(--vlak);
+  color: var(--inkt);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
 .notenbalk .slot.klinkt .vak {
   fill: #fbe9c8;
 }
