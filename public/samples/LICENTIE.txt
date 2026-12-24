@@ -1,0 +1,31 @@
+Bronnen en licenties van de samples
+===================================
+
+Alle mp3-bestanden zijn ongewijzigd overgenomen; de app verstemt ze bij het
+afspelen voor de tussenliggende noten.
+
+vleugel/
+  Salamander Grand Piano (Yamaha C5), auteur: Alexander Holm
+  Licentie: Creative Commons Naamsvermelding 3.0 (CC BY 3.0)
+  Bron: https://github.com/Tonejs/audio (map salamander)
+
+buffetpiano/, viool/, orgel/
+  Versilian Studios Chamber Orchestra 2 Community Edition (VSCO 2 CE),
+  Versilian Studios
+  Overgenomen uit de verzameling tonejs-instruments van Nicholaus P. Brosowsky,
+  die de samples aanbiedt onder CC BY 3.0
+  Bron: https://github.com/nbrosowsky/tonejs-instruments
+
+gitaar/
+  University of Iowa Musical Instrument Samples (akoestische gitaar)
+  Overgenomen uit de verzameling tonejs-instruments van Nicholaus P. Brosowsky,
+  die de samples aanbiedt onder CC BY 3.0
+  Bron: https://github.com/nbrosowsky/tonejs-instruments
+
+epiano/
+  Fluid R3 GM-soundfont (Frank Wen), klank "electric piano 1"
+  Overgenomen uit de verzameling midi-js-soundfonts van Benjamin Gleitzman,
+  die deze soundfont aanbiedt onder CC BY 3.0
+  Bron: https://github.com/gleitz/midi-js-soundfonts
+
+CC BY 3.0: https://creativecommons.org/licenses/by/3.0/

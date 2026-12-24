@@ -1,0 +1,532 @@
+:root {
+  --achtergrond: #f6f4ef;
+  --vlak: #ffffff;
+  --inkt: #1c2733;
+  --zacht: #66727f;
+  --rand: #d5d9de;
+  --hoofd: #1f3a5f;
+  --klinkt: #e8a33d;
+  --juist: #23794a;
+  --fout: #c23a2b;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--inkt);
+  background: var(--achtergrond);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.scherm {
+  min-height: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.9rem;
+  color: var(--hoofd);
+}
+
+/* Knoppen */
+.knop {
+  appearance: none;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--rand);
+  border-radius: 14px;
+  background: var(--vlak);
+  color: var(--inkt);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.knop:active:not(:disabled) {
+  background: #e6ebf1;
+}
+
+.knop:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.knop.hoofd {
+  background: var(--hoofd);
+  border-color: var(--hoofd);
+  color: #fff;
+}
+
+.knop.hoofd:active:not(:disabled) {
+  background: #16294a;
+}
+
+.knop.groot {
+  min-height: 64px;
+  font-size: 1.25rem;
+}
+
+/* Start en resultaat */
+.start {
+  justify-content: center;
+  max-width: 520px;
+  gap: 18px;
+}
+
+.intro {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.45;
+  color: var(--zacht);
+}
+
+.fout {
+  color: var(--fout);
+}
+
+.cijfers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cijfers div {
+  background: var(--vlak);
+  border: 1.5px solid var(--rand);
+  border-radius: 14px;
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.cijfers strong {
+  display: block;
+  font-size: 1.8rem;
+  color: var(--hoofd);
+}
+
+.cijfers span {
+  color: var(--zacht);
+}
+
+.samenvatting {
+  margin: 0;
+  font-weight: 600;
+  color: var(--hoofd);
+}
+
+.knop.tekst {
+  border-color: transparent;
+  background: transparent;
+  color: var(--zacht);
+  min-height: 48px;
+  font-weight: 500;
+}
+
+/* Lijstschermen: instellingen, resultaten, over */
+.lijst {
+  max-width: 640px;
+  gap: 18px;
+}
+
+.veld h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: var(--hoofd);
+}
+
+.veld p {
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.veld a {
+  color: var(--hoofd);
+}
+
+.keuzes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.knop.keuze {
+  padding: 8px 6px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.knop.keuze.gekozen {
+  background: var(--hoofd);
+  border-color: var(--hoofd);
+  color: #fff;
+}
+
+.schuif {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--hoofd);
+}
+
+.zacht {
+  margin: 0;
+  color: var(--zacht);
+}
+
+.klein {
+  font-size: 0.92rem;
+}
+
+.onderaan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.intervallen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intervallen li {
+  background: var(--vlak);
+  border: 1.5px solid var(--rand);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.intervalkop {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.intervalkop span:last-child {
+  color: var(--zacht);
+  font-weight: 500;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.staaf {
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: #e8ebef;
+  overflow: hidden;
+}
+
+.staaf div {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--fout);
+}
+
+/* Oefenscherm */
+.kop {
+  display: grid;
+  grid-template-columns: 48px 1fr 72px;
+  align-items: center;
+}
+
+.kopknop {
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.4rem;
+  color: var(--zacht);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.koptitel {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.kopscore {
+  text-align: right;
+  font-weight: 600;
+  color: var(--zacht);
+  font-variant-numeric: tabular-nums;
+}
+
+.oefen-inhoud {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.paneel {
+  background: var(--vlak);
+  border: 1.5px solid var(--rand);
+  border-radius: 18px;
+  padding: 12px 12px 6px;
+}
+
+.toonaard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--hoofd);
+}
+
+.knop.klein {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.98rem;
+  color: var(--hoofd);
+}
+
+.status {
+  min-height: 1.4em;
+  padding-bottom: 4px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--zacht);
+}
+
+.bediening {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.nootknoppen {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.knop.noot {
+  min-height: 62px;
+  padding: 6px 2px;
+  font-size: 1.2rem;
+}
+
+.rij {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+}
+
+.uitslag {
+  margin: 0;
+  text-align: center;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--fout);
+}
+
+.uitslag.juist {
+  color: var(--juist);
+}
+
+/* Notenbalk */
+.notenbalk {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  touch-action: manipulation;
+}
+
+.notenbalk .lijn,
+.notenbalk .hulplijn,
+.notenbalk .stok {
+  stroke: var(--inkt);
+  stroke-width: 1;
+}
+
+.notenbalk .hulplijn {
+  stroke-width: 1.2;
+}
+
+.notenbalk .stok {
+  stroke-width: 1.3;
+}
+
+.notenbalk .scheiding {
+  stroke: var(--rand);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.notenbalk .sleutel {
+  fill: none;
+  stroke: var(--inkt);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notenbalk .sleutelpunt {
+  fill: var(--inkt);
+}
+
+.notenbalk .vak {
+  fill: transparent;
+}
+
+.notenbalk .slot.cursor .vak {
+  fill: #e9eef5;
+  stroke: var(--hoofd);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2;
+}
+
+.notenbalk .slot.klinkt .vak {
+  fill: #fbe9c8;
+}
+
+.notenbalk .noot ellipse {
+  fill: var(--inkt);
+}
+
+.notenbalk .noot.juist ellipse {
+  fill: var(--juist);
+}
+
+.notenbalk .noot.juist .stok {
+  stroke: var(--juist);
+}
+
+.notenbalk .noot.fout ellipse {
+  fill: var(--fout);
+}
+
+.notenbalk .noot.fout .stok {
+  stroke: var(--fout);
+}
+
+.notenbalk .noot.spook {
+  opacity: 0.28;
+}
+
+.notenbalk .slot.klinkt .noot:not(.spook) ellipse {
+  fill: var(--klinkt);
+}
+
+.notenbalk .slot.klinkt .noot:not(.spook) .stok {
+  stroke: var(--klinkt);
+}
+
+.notenbalk text {
+  text-anchor: middle;
+  font-family: inherit;
+}
+
+.notenbalk .vraagteken {
+  font-size: 16px;
+  font-weight: 700;
+  fill: #aab2bc;
+}
+
+.notenbalk .label {
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: var(--inkt);
+}
+
+.notenbalk .label.juist {
+  fill: var(--juist);
+}
+
+.notenbalk .label.fout {
+  fill: var(--fout);
+}
+
+.notenbalk .sublabel {
+  font-size: 7px;
+  fill: var(--zacht);
+}
+
+/* Liggend op een gsm: notenbalk links, knoppen rechts */
+@media (orientation: landscape) and (max-height: 560px) {
+  .scherm.oefen {
+    gap: 6px;
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .kopknop {
+    height: 36px;
+  }
+
+  .oefen-inhoud {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .paneel {
+    flex: 1.15;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .bediening {
+    flex: 1;
+    justify-content: center;
+    margin-top: 0;
+    gap: 8px;
+  }
+
+  .notenbalk {
+    max-height: 62vh;
+  }
+
+  .knop {
+    min-height: 48px;
+  }
+
+  .knop.noot {
+    min-height: 50px;
+  }
+}
+
+/* Tablet: wat meer lucht */
+@media (min-width: 700px) and (min-height: 561px) {
+  .knop.noot {
+    min-height: 76px;
+    font-size: 1.4rem;
+  }
+
+  .bediening {
+    margin-top: 0;
+  }
+}

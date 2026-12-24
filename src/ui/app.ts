@@ -1,0 +1,156 @@
+import { zoekInstrument } from '../audio/instrumenten';
+import { Klank } from '../audio/klank';
+import { speelReeks, type Afspeelbeurt } from '../audio/speler';
+import { planToonladder, planVooraf, type Gebeurtenis } from '../muziek/afspeelplan';
+import type { ReeksSamenvatting } from '../muziek/reeks';
+import { TOONLADDERS, zoekToonladder } from '../muziek/toonladders';
+import { Opslag } from '../opslag/opslag';
+import { toonOefenscherm } from './oefenscherm';
+import {
+  keuzegroep,
+  toonHistoriek,
+  toonInstellingen,
+  toonOver,
+  toonReeksResultaat,
+  TOONLADDERKEUZES,
+} from './schermen';
+
+const VOORAF_TEKST = { uit: '', toonladder: ' · toonladder vooraf', drieklank: ' · drieklank vooraf' };
+
+export function startApp(wortel: HTMLElement): void {
+  const klank = new Klank(`${import.meta.env.BASE_URL}samples/`);
+  const opslag = new Opslag(window.localStorage);
+  let instellingen = opslag.laadInstellingen();
+  let laden = klank.laad(zoekInstrument(instellingen.instrument));
+  let beurt: Afspeelbeurt | null = null;
+
+  /** Speelt iets buiten het oefenscherm: de toonladder of een voorbeeld van de klank. */
+  async function speelVoorbeeld(plan: Gebeurtenis[]): Promise<void> {
+    beurt?.stop();
+    beurt = null;
+    const gevraagd = laden;
+    try {
+      await klank.ontgrendel();
+      await gevraagd;
+    } catch {
+      return;
+    }
+    // Intussen een andere klank gekozen: dat voorbeeld komt eraan.
+    if (gevraagd !== laden) return;
+    beurt = speelReeks(klank, plan, { tempo: instellingen.tempo });
+  }
+
+  function stopVoorbeeld(): void {
+    beurt?.stop();
+    beurt = null;
+  }
+
+  /** De gekozen toonladder; bij 'gemengd' is er geen enkele toonladder. */
+  const gekozenToonladder = () =>
+    instellingen.toonladder === 'gemengd' ? null : zoekToonladder(instellingen.toonladder);
+
+  function toonStart(): void {
+    const i = instellingen;
+    const toonladder = gekozenToonladder();
+    wortel.innerHTML = `
+      <div class="scherm start">
+        <h1>Melodisch dictee</h1>
+        <p class="intro">Luister naar 5 noten. De eerste krijg je, de 4 volgende herken je op het gehoor.</p>
+        ${keuzegroep('toonladder', 'Toonladder', TOONLADDERKEUZES, i.toonladder)}
+        <button class="knop" id="beluister" ${toonladder ? '' : 'disabled'}>
+          ♪ ${toonladder ? `Toonladder ${toonladder.naam} beluisteren` : 'Toonladder beluisteren'}
+        </button>
+        <p class="samenvatting">${zoekInstrument(i.instrument).naam} · niveau ${i.niveau} ·
+          tempo ${i.tempo} · ${i.aantalSetjes} setjes${VOORAF_TEKST[i.vooraf]}</p>
+        <button class="knop hoofd groot" id="start" disabled>Klank laden…</button>
+        <p class="fout" id="fout" hidden></p>
+        <button class="knop groot" id="instellingen">Instellingen</button>
+        <button class="knop groot" id="resultaten">Resultaten</button>
+        <button class="knop tekst" id="over">Over deze app</button>
+      </div>`;
+    const start = wortel.querySelector<HTMLButtonElement>('#start')!;
+    laden
+      .then(() => {
+        start.disabled = false;
+        start.textContent = 'Start oefenreeks';
+      })
+      .catch(() => {
+        const fout = wortel.querySelector<HTMLElement>('#fout')!;
+        fout.hidden = false;
+        fout.textContent = 'De klank kon niet geladen worden. Herlaad de app.';
+      });
+    start.addEventListener('click', toonOefenen);
+
+    wortel.querySelectorAll<HTMLButtonElement>('[data-groep="toonladder"]').forEach((knop) =>
+      knop.addEventListener('click', () => {
+        stopVoorbeeld();
+        instellingen = { ...instellingen, toonladder: knop.dataset.waarde! };
+        opslag.bewaarInstellingen(instellingen);
+        toonStart();
+      }),
+    );
+    wortel.querySelector('#beluister')!.addEventListener('click', () => {
+      if (toonladder) void speelVoorbeeld(planToonladder(toonladder));
+    });
+
+    const weg = (actie: () => void) => () => {
+      stopVoorbeeld();
+      actie();
+    };
+    wortel.querySelector('#instellingen')!.addEventListener('click', weg(toonInstellingenScherm));
+    wortel.querySelector('#resultaten')!.addEventListener('click', weg(toonResultaten));
+    wortel.querySelector('#over')!.addEventListener(
+      'click',
+      weg(() => toonOver(wortel, __APP_VERSIE__, toonStart)),
+    );
+  }
+
+  function toonInstellingenScherm(): void {
+    toonInstellingen(
+      wortel,
+      instellingen,
+      (nieuw, gewijzigd) => {
+        instellingen = nieuw;
+        opslag.bewaarInstellingen(nieuw);
+        if (gewijzigd === 'instrument') {
+          // Nieuwe klank laden en meteen laten horen met de drieklank.
+          laden = klank.laad(zoekInstrument(nieuw.instrument));
+          laden.catch(() => {});
+          const toonladder = gekozenToonladder() ?? TOONLADDERS[0]!;
+          void speelVoorbeeld(planVooraf(toonladder, 'drieklank').gebeurtenissen);
+        }
+      },
+      () => {
+        stopVoorbeeld();
+        toonStart();
+      },
+    );
+  }
+
+  function toonResultaten(): void {
+    toonHistoriek(
+      wortel,
+      opslag.laadHistoriek(),
+      () => {
+        opslag.wisHistoriek();
+        toonResultaten();
+      },
+      toonStart,
+    );
+  }
+
+  function toonOefenen(): void {
+    stopVoorbeeld();
+    toonOefenscherm(wortel, {
+      klank,
+      instellingen,
+      bijEinde: (samenvatting: ReeksSamenvatting) => {
+        opslag.voegReeksToe(samenvatting);
+        toonReeksResultaat(wortel, samenvatting, { nieuweReeks: toonOefenen, start: toonStart });
+      },
+      bijStoppen: toonStart,
+    });
+  }
+
+  toonStart();
+}
